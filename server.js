@@ -9,6 +9,7 @@ const Photo = require('./models/Photo');
 const Achievement = require('./models/Achievement');
 const Image = require('./models/Image');
 const TeamMember = require('./models/TeamMember');
+const Member = require('./models/Member');
 
 const app = express();
 
@@ -137,6 +138,27 @@ app.post('/api/members', galleryUpload.single('memberPhoto'), needsDatabase, asy
   const [photoUrl] = await saveImages([req.file]);
   const member = await TeamMember.create({ name, role, email, bio, year: year || undefined, photoUrl });
   res.status(201).json({ message: 'Member added!', member });
+});
+
+// Join Us applications. They hold private contact details, so nothing here sends them back.
+app.post('/api/join', needsDatabase, async (req, res) => {
+  const body = req.body || {};
+  const [name, email, phone, interests, reason] = ['name', 'email', 'phone', 'interests', 'reason']
+    .map(key => String(body[key] || '').trim().slice(0, 3000));
+  if (!name || !email || !phone) {
+    return res.status(400).json({ error: 'Name, email and phone number are required.' });
+  }
+  const alreadyApplied = { error: 'An application with this email address has already been submitted.' };
+  if (await Member.exists({ email }).collation({ locale: 'en', strength: 2 })) {
+    return res.status(409).json(alreadyApplied);
+  }
+  try {
+    await Member.create({ name, email, phone, interests, reason });
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json(alreadyApplied);
+    throw error;
+  }
+  res.status(201).json({ message: 'Application submitted! Thank you for applying to join us.' });
 });
 
 app.use((error, req, res, next) => {
