@@ -73,8 +73,8 @@
         </div>
 
         <div class="form-field">
-          <label class="block text-sm font-medium text-amber-100">Photo URL</label>
-          <input type="url" id="memberPhoto" placeholder="https://images.unsplash.com/photo-..." required class="form-control">
+          <label class="block text-sm font-medium text-amber-100">Photo</label>
+          <input type="file" id="memberPhoto" accept="image/*" required class="form-control">
         </div>
 
         <div class="form-field">
@@ -105,9 +105,9 @@
     <p>&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
   </footer>
 
+  <script src="shrink-image.js"></script>
   <script>
     const MEMBERS_API = '/api/members';
-    const FACULTY_API = '/api/faculty';
 
     const EMBEDDED_DATA = {
       members: [
@@ -167,7 +167,11 @@
           <circle cx="200" cy="170" r="74" fill="rgba(255,255,255,0.16)" />
           <text x="50%" y="56%" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="112" font-weight="700">${initials}</text>
         </svg>
-      `.replace(/\s{2,}/g, ' ').trim())}`;
+      `.replace(/\s{2,}/g, ' ').trim()).replace(/'/g, '%27')}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     }
 
     function renderGrid(container, items, { onEmpty }) {
@@ -186,40 +190,30 @@
 
         return `
           <div class="member-card text-center">
-            <img src="${photoUrl}" alt="${m.name}" class="w-full h-48 object-cover bg-slate-800" onerror="this.onerror=null; this.src='${createFallbackPhoto(m.name)}';">
+            <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(m.name)}" class="w-full h-48 object-cover bg-slate-800" onerror="this.onerror=null; this.src='${createFallbackPhoto(m.name)}';">
             <div class="member-card__body">
-              <h3 class="member-name">${m.name}</h3>
-              <span class="member-role">${m.role}</span>
+              <h3 class="member-name">${escapeHtml(m.name)}</h3>
+              <span class="member-role">${escapeHtml(m.role)}</span>
               ${extra}
-              ${m.email ? `<a href="mailto:${m.email}" class="text-amber-400 text-xs mt-2 block hover:underline">${m.email}</a>` : ''}
-              ${m.bio ? `<p class="text-slate-300 text-xs mt-2 leading-relaxed">${m.bio}</p>` : ''}
+              ${m.email ? `<a href="mailto:${escapeHtml(m.email)}" class="text-amber-400 text-xs mt-2 block hover:underline">${escapeHtml(m.email)}</a>` : ''}
+              ${m.bio ? `<p class="text-slate-300 text-xs mt-2 leading-relaxed">${escapeHtml(m.bio)}</p>` : ''}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    async function loadFaculty() {
-      const grid = document.getElementById('facultyGrid');
-      try {
-        const res = await fetch(FACULTY_API);
-        if (!res.ok) throw new Error('API failed');
-        const faculty = await res.json();
-        renderGrid(grid, faculty, { onEmpty: 'No faculty added yet.' });
-      } catch (err) {
-        renderGrid(grid, EMBEDDED_DATA.faculty, { onEmpty: 'No faculty added yet.' });
-      }
-    }
-
+    // The club's own list always shows; people added with the form come after it.
     async function loadMembers() {
       const grid = document.getElementById('membersGrid');
+      const onEmpty = 'No members added yet. Use the form below to add members!';
+      renderGrid(grid, EMBEDDED_DATA.members, { onEmpty });
       try {
         const res = await fetch(MEMBERS_API);
-        if (!res.ok) throw new Error('API failed');
-        const members = await res.json();
-        renderGrid(grid, members, { onEmpty: 'No members added yet. Use the form below to add members!' });
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        renderGrid(grid, [...EMBEDDED_DATA.members, ...await res.json()], { onEmpty });
       } catch (err) {
-        renderGrid(grid, EMBEDDED_DATA.members, { onEmpty: 'No members added yet. Use the form below to add members!' });
+        console.warn('Added members could not be loaded:', err);
       }
     }
 
@@ -227,21 +221,21 @@
       e.preventDefault();
       const msg = document.getElementById('memberMsg');
 
-      const payload = {
-        name: document.getElementById('memberName').value,
-        role: document.getElementById('memberRole').value,
-        photoUrl: document.getElementById('memberPhoto').value,
-        email: document.getElementById('memberEmail').value,
-        bio: document.getElementById('memberBio').value,
-        year: document.getElementById('memberYear').value,
-      };
+      const button = e.target.querySelector('button[type=submit]');
+      button.disabled = true;
+      msg.textContent = 'Adding member...';
+      msg.className = 'mt-3 text-center text-sm text-amber-300 font-medium';
 
       try {
-        const res = await fetch(MEMBERS_API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        const data = new FormData();
+        data.append('name', document.getElementById('memberName').value.trim());
+        data.append('role', document.getElementById('memberRole').value.trim());
+        data.append('email', document.getElementById('memberEmail').value.trim());
+        data.append('bio', document.getElementById('memberBio').value.trim());
+        data.append('year', document.getElementById('memberYear').value.trim());
+        data.append('memberPhoto', await shrinkImage(document.getElementById('memberPhoto').files[0], 1.5 * 1024 * 1024));
+
+        const res = await fetch(MEMBERS_API, { method: 'POST', body: data });
 
         if (res.ok) {
           msg.textContent = 'Member added successfully!';
@@ -250,16 +244,19 @@
           document.getElementById('memberForm').reset();
           loadMembers();
         } else {
-          throw new Error('Failed to save');
+          const result = await res.json().catch(() => ({}));
+          throw new Error(result.error || 'Error adding member. Please try again.');
         }
       } catch (err) {
-        msg.textContent = 'Error adding member. Please try again.';
+        msg.textContent = err instanceof TypeError ? 'Could not reach the server. Please try again.' : err.message;
         msg.className = 'mt-3 text-center text-sm text-rose-400 font-medium';
         msg.classList.remove('hidden');
+      } finally {
+        button.disabled = false;
       }
     });
 
-    loadFaculty();
+    renderGrid(document.getElementById('facultyGrid'), EMBEDDED_DATA.faculty, { onEmpty: 'No faculty added yet.' });
     loadMembers();
   </script>
 </body>

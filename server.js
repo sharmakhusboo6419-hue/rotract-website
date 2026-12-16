@@ -8,6 +8,7 @@ const mongoose = require('mongoose');
 const Photo = require('./models/Photo');
 const Achievement = require('./models/Achievement');
 const Image = require('./models/Image');
+const TeamMember = require('./models/TeamMember');
 
 const app = express();
 
@@ -120,6 +121,22 @@ app.post('/api/achievements', achievementUpload.array('achPhotos', 10), needsDat
     achPhotos: await saveImages(req.files || [])
   });
   res.status(201).json({ message: 'Achievement submitted!', achievement });
+});
+
+// Team members added from the Meet Us page. Join applications live in the separate "members"
+// collection with private emails and phone numbers: never return those here.
+app.get('/api/members', needsDatabase, async (req, res) => {
+  res.json(await TeamMember.find().select('name role email photoUrl bio year').sort({ _id: 1 }));
+});
+
+app.post('/api/members', galleryUpload.single('memberPhoto'), needsDatabase, async (req, res) => {
+  const { name, role, email, bio, year } = req.body || {};
+  if (!name || !role || !req.file) {
+    return res.status(400).json({ error: 'Name, role and a JPG, PNG, WebP or GIF photo are required.' });
+  }
+  const [photoUrl] = await saveImages([req.file]);
+  const member = await TeamMember.create({ name, role, email, bio, year: year || undefined, photoUrl });
+  res.status(201).json({ message: 'Member added!', member });
 });
 
 app.use((error, req, res, next) => {
