@@ -1,149 +1,148 @@
+require('dotenv').config();
+
 const express = require('express');
 const path = require('path');
-const fs = require('fs');
-const os = require('os');
 const multer = require('multer');
+const mongoose = require('mongoose');
+
+const Photo = require('./models/Photo');
+const Achievement = require('./models/Achievement');
+const Image = require('./models/Image');
+
 const app = express();
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const localStorageRoot = __dirname;
-const temporaryStorageRoot = path.join(os.tmpdir(), 'rotract-website');
+// Uploads are kept in MongoDB, never on the server's disk: Vercel wipes its disk,
+// so files saved there disappear and other visitors never see them.
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-function getStorageRoot() {
-  try {
-    fs.mkdirSync(localStorageRoot, { recursive: true });
-    fs.accessSync(localStorageRoot, fs.constants.W_OK);
-    return localStorageRoot;
-  } catch (error) {
-    fs.mkdirSync(temporaryStorageRoot, { recursive: true });
-    return temporaryStorageRoot;
-  }
-}
+let connecting = null;
 
-const storageRoot = getStorageRoot();
-const achievementsDirectory = path.join(storageRoot, 'public', 'uploads', 'achievements');
-const achievementsFile = path.join(storageRoot, 'data', 'achievements.json');
-const galleryDirectory = path.join(storageRoot, 'public', 'uploads', 'gallery');
-const galleryFile = path.join(storageRoot, 'data', 'gallery.json');
-fs.mkdirSync(path.dirname(achievementsFile), { recursive: true });
-fs.mkdirSync(achievementsDirectory, { recursive: true });
-fs.mkdirSync(galleryDirectory, { recursive: true });
-
-const galleryUpload = multer({
-  storage: multer.diskStorage({
-    destination: galleryDirectory,
-    filename: (req, file, callback) => {
-      const extension = path.extname(file.originalname).toLowerCase();
-      callback(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`);
+async function connectDB() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!connecting) {
+    if (!process.env.MONGO_URI) {
+      throw Object.assign(new Error('MONGO_URI is not set'), { databaseDown: true });
     }
-  }),
-  fileFilter: (req, file, callback) => callback(null, file.mimetype.startsWith('image/')),
-  limits: { files: 20, fileSize: 15 * 1024 * 1024 }
-});
-
-const achievementUpload = multer({
-  storage: multer.diskStorage({
-    destination: achievementsDirectory,
-    filename: (req, file, callback) => {
-      const extension = path.extname(file.originalname).toLowerCase();
-      callback(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`);
-    }
-  }),
-  fileFilter: (req, file, callback) => {
-    callback(null, file.mimetype.startsWith('image/'));
-  },
-  limits: { files: 10, fileSize: 10 * 1024 * 1024 }
-});
-
-function readAchievements() {
-  try {
-    return JSON.parse(fs.readFileSync(achievementsFile, 'utf8'));
-  } catch (error) {
-    return [];
+    connecting = mongoose
+      .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 8000 })
+      .catch(error => { throw Object.assign(error, { databaseDown: true }); })
+      .finally(() => { connecting = null; });
   }
+  await connecting;
 }
 
-function saveAchievements(achievements) {
-  try {
-    fs.writeFileSync(achievementsFile, JSON.stringify(achievements, null, 2));
-    return true;
-  } catch (error) {
-    return false;
-  }
+const needsDatabase = (req, res, next) => connectDB().then(() => next(), next);
+
+const imageUpload = (files, megabytes) => multer({
+  storage: multer.memoryStorage(),
+  fileFilter: (req, file, callback) => callback(null, IMAGE_TYPES.includes(file.mimetype)),
+  limits: { files, fileSize: megabytes * 1024 * 1024 }
+});
+const galleryUpload = imageUpload(20, 15);
+const achievementUpload = imageUpload(10, 10);
+
+async function saveImages(files) {
+  const images = await Image.insertMany(
+    files.map(file => ({ data: file.buffer, contentType: file.mimetype }))
+  );
+  return images.map(image => `/api/images/${image._id}`);
 }
 
-function readGalleryPhotos() {
-  try {
-    return JSON.parse(fs.readFileSync(galleryFile, 'utf8'));
-  } catch (error) {
-    return [];
-  }
+function sendImage(res, contentType, data) {
+  res.set('Content-Type', contentType);
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.send(data);
 }
 
-function saveGalleryPhotos(photos) {
-  try {
-    fs.writeFileSync(galleryFile, JSON.stringify(photos, null, 2));
-    return true;
-  } catch (error) {
-    return false;
-  }
-}
-
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
-
-app.get('/api/photos', (req, res) => {
-  res.json(readGalleryPhotos());
+app.get('/api/health', async (req, res) => {
+  const connected = await connectDB().then(() => true, () => false);
+  res.json({ status: 'ok', database: connected ? 'connected' : 'disconnected' });
 });
 
-app.post('/api/photos', galleryUpload.array('photoImage', 20), (req, res) => {
-  const body = req.body || {};
-  const { title, caption, imageUrl } = body;
-  const uploadedFiles = req.files || [];
-  if (!title || (!imageUrl && uploadedFiles.length === 0)) {
-    return res.status(400).json({ error: 'Title and image required' });
-  }
-  const photos = readGalleryPhotos();
-  const newPhotos = uploadedFiles.length > 0
-    ? uploadedFiles.map(file => ({
-        id: Date.now() + Math.random(),
-        title,
-        caption: caption || '',
-        imageUrl: `/uploads/gallery/${file.filename}`,
-        createdAt: new Date()
-      }))
-    : [{ id: Date.now(), title, caption: caption || '', imageUrl, createdAt: new Date() }];
-  photos.unshift(...newPhotos);
-  if (!saveGalleryPhotos(photos)) {
-    return res.status(503).json({ error: 'Gallery storage is currently unavailable' });
-  }
-  res.status(201).json({ message: 'Photo uploaded!', photos: newPhotos });
+app.get('/api/images/:id', needsDatabase, async (req, res) => {
+  const image = mongoose.isValidObjectId(req.params.id) && await Image.findById(req.params.id);
+  if (!image) return res.status(404).json({ error: 'Image not found' });
+  sendImage(res, image.contentType, image.data);
 });
 
-app.get('/api/achievements', (req, res) => {
-  res.json(readAchievements());
+// Older photos hold the whole picture as text inside imageUrl; this serves them as normal images.
+app.get('/api/photos/:id/image', needsDatabase, async (req, res) => {
+  const photo = mongoose.isValidObjectId(req.params.id) && await Photo.findById(req.params.id);
+  const match = photo && /^data:(image\/[a-z]+);base64,/.exec(photo.imageUrl);
+  if (!match || !IMAGE_TYPES.includes(match[1])) return res.status(404).json({ error: 'Image not found' });
+  sendImage(res, match[1], Buffer.from(photo.imageUrl.slice(match[0].length), 'base64'));
 });
 
-app.post('/api/achievements', achievementUpload.array('achPhotos', 10), (req, res) => {
+app.get('/api/photos', needsDatabase, async (req, res) => {
+  // Leave embedded pictures in the database: together they are too big for one response.
+  const photos = await Photo.aggregate([
+    { $sort: { _id: -1 } },
+    { $set: { imageUrl: { $cond: [
+      { $eq: [{ $substrCP: ['$imageUrl', 0, 5] }, 'data:'] },
+      { $concat: ['/api/photos/', { $toString: '$_id' }, '/image'] },
+      '$imageUrl'
+    ] } } }
+  ]);
+  res.json(photos);
+});
+
+app.post('/api/photos', galleryUpload.array('photoImage', 20), needsDatabase, async (req, res) => {
+  const { title, caption, imageUrl } = req.body || {};
+  const files = req.files || [];
+  const linkedImage = /^https?:\/\//i.test(imageUrl || '') ? imageUrl : '';
+  if (!title || (!linkedImage && files.length === 0)) {
+    return res.status(400).json({ error: 'A title and a JPG, PNG, WebP or GIF image are required.' });
+  }
+  const imageUrls = files.length > 0 ? await saveImages(files) : [linkedImage];
+  const photos = await Photo.insertMany(
+    imageUrls.map(url => ({ title, caption: caption || '', imageUrl: url }))
+  );
+  res.status(201).json({ message: 'Photo uploaded!', photos });
+});
+
+app.get('/api/achievements', needsDatabase, async (req, res) => {
+  res.json(await Achievement.find().sort({ _id: -1 }));
+});
+
+app.post('/api/achievements', achievementUpload.array('achPhotos', 10), needsDatabase, async (req, res) => {
   const { title, description, category } = req.body || {};
   if (!title || !description) {
     return res.status(400).json({ error: 'Title and description required' });
   }
-  const achievements = readAchievements();
-  const achievement = {
-    id: Date.now(),
+  const achievement = await Achievement.create({
     title,
     description,
     category: category || 'General',
-    achPhotos: (req.files || []).map(file => `/uploads/achievements/${file.filename}`),
-    createdAt: new Date()
-  };
-  achievements.unshift(achievement);
-  if (!saveAchievements(achievements)) {
-    return res.status(503).json({ error: 'Achievement storage is currently unavailable' });
-  }
+    achPhotos: await saveImages(req.files || [])
+  });
   res.status(201).json({ message: 'Achievement submitted!', achievement });
+});
+
+app.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    const messages = {
+      LIMIT_FILE_SIZE: req.path === '/api/achievements' ? 'Each achievement image must be 10 MB or smaller.' : 'Each image must be 15 MB or smaller.',
+      LIMIT_FILE_COUNT: 'You can upload up to 20 images at a time.',
+      LIMIT_UNEXPECTED_FILE: 'Please choose image files only.'
+    };
+    return res.status(400).json({ error: messages[error.code] || 'The selected files could not be uploaded.' });
+  }
+
+  if (error && error.databaseDown) {
+    console.error('Database error:', error.message);
+    return res.status(503).json({ error: 'The photo storage is not reachable right now. Please try again later.' });
+  }
+
+  if (error) {
+    console.error('Upload error:', error);
+    return res.status(500).json({ error: 'The upload server encountered an unexpected error.' });
+  }
+
+  next();
 });
 
 if (require.main === module) {

@@ -92,6 +92,7 @@
     <p>&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
   </footer>
 
+  <script src="shrink-image.js"></script>
   <script>
     const PHOTOS_API = '/api/photos';
 
@@ -118,8 +119,14 @@
       return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     }
 
-    function photoCard(p) {
-      const url = normalizeImageUrl(p.imageUrl);
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    }
+
+    function photoCard(photo) {
+      const p = Object.fromEntries(['title', 'event', 'caption', 'uploadedBy'].map(key => [key, escapeHtml(photo[key])]));
+      p.createdAt = photo.createdAt;
+      const url = escapeHtml(normalizeImageUrl(photo.imageUrl));
       return `
         <figure class="home-project-card overflow-hidden">
           <a href="${url}" target="_blank" rel="noopener">
@@ -178,19 +185,28 @@
       msg.classList.remove('hidden');
 
       try {
-        const formData = new FormData();
-        formData.append('title', title || 'Event Photo');
-        formData.append('caption', caption || '');
-        Array.from(files).forEach(file => formData.append('photoImage', file));
+        // One photo per request, so each stays under the hosting size limit.
+        let done = 0;
+        for (const file of Array.from(files)) {
+          msg.textContent = `Uploading photo ${done + 1} of ${files.length}...`;
+          const formData = new FormData();
+          formData.append('title', title || 'Event Photo');
+          formData.append('caption', caption || '');
+          formData.append('photoImage', await shrinkImage(file, 1.5 * 1024 * 1024));
 
-        const res = await fetch(PHOTOS_API, {
-          method: 'POST',
-          body: formData
-        });
+          const res = await fetch(PHOTOS_API, {
+            method: 'POST',
+            body: formData
+          });
 
-        if (!res.ok) {
-          const result = await res.json().catch(() => ({}));
-          throw new Error(result.error || 'The photo upload could not be completed.');
+          if (!res.ok) {
+            const result = await res.json().catch(() => ({}));
+            if (res.status === 404) {
+              throw new Error('The upload service was not found. Run "npm start" and open http://localhost:5000/gallery.html.');
+            }
+            throw new Error(result.error || `Upload failed (server returned ${res.status}).`);
+          }
+          done += 1;
         }
 
         msg.textContent = 'Photo(s) uploaded successfully! Visible to everyone now.';
@@ -199,7 +215,9 @@
         await loadPhotos();
       } catch (err) {
         console.error('Upload error:', err);
-        msg.textContent = err.message || 'Upload failed. Please try again.';
+        msg.textContent = err instanceof TypeError
+          ? 'Could not reach the upload server. Run "npm start" and open this page at http://localhost:5000/gallery.html.'
+          : (err.message || 'Upload failed. Please try again.');
         msg.className = 'mt-3 text-center text-sm text-rose-400 font-medium';
       }
     });
