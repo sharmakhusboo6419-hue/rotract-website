@@ -106,6 +106,7 @@
   </footer>
 
   <script src="shrink-image.js"></script>
+  <script src="club.js"></script>
   <script>
     const MEMBERS_API = '/api/members';
 
@@ -201,6 +202,9 @@
           </div>
         `;
       }).join('');
+      items.forEach((m, i) => {
+        if (m._id) container.children[i].append(Club.deleteButton(`/api/members/${m._id}`, m.name, loadMembers));
+      });
     }
 
     // The club's own list always shows; people added with the form come after it.
@@ -235,20 +239,13 @@
         data.append('year', document.getElementById('memberYear').value.trim());
         data.append('memberPhoto', await shrinkImage(document.getElementById('memberPhoto').files[0], 1.5 * 1024 * 1024));
 
-        const res = await fetch(MEMBERS_API, { method: 'POST', body: data });
-
-        if (res.ok) {
-          msg.textContent = 'Member added successfully!';
-          msg.className = 'mt-3 text-center text-sm text-emerald-400 font-medium';
-          msg.classList.remove('hidden');
-          document.getElementById('memberForm').reset();
-          loadMembers();
-        } else {
-          const result = await res.json().catch(() => ({}));
-          throw new Error(result.error || 'Error adding member. Please try again.');
-        }
+        await Club.request(MEMBERS_API, { method: 'POST', body: data });
+        msg.textContent = 'Member added successfully!';
+        msg.className = 'mt-3 text-center text-sm text-emerald-400 font-medium';
+        document.getElementById('memberForm').reset();
+        loadMembers();
       } catch (err) {
-        msg.textContent = err instanceof TypeError ? 'Could not reach the server. Please try again.' : err.message;
+        msg.textContent = err.message;
         msg.className = 'mt-3 text-center text-sm text-rose-400 font-medium';
         msg.classList.remove('hidden');
       } finally {
@@ -257,6 +254,7 @@
     });
 
     renderGrid(document.getElementById('facultyGrid'), EMBEDDED_DATA.faculty, { onEmpty: 'No faculty added yet.' });
+    Club.protect(document.getElementById('memberForm').closest('.form-card'));
     loadMembers();
   </script>
 </body>

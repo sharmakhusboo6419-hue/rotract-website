@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const crypto = require('crypto');
 const express = require('express');
 const path = require('path');
 const multer = require('multer');
@@ -38,6 +39,25 @@ async function connectDB() {
 
 const needsDatabase = (req, res, next) => connectDB().then(() => next(), next);
 
+// Adding and deleting needs the shared club password (CLUB_PASSWORD in .env and on Vercel).
+// With no password set, everything is refused rather than left open.
+const digest = text => crypto.createHash('sha256').update(text).digest();
+
+function requireClub(req, res, next) {
+  const expected = (process.env.CLUB_PASSWORD || '').trim();
+  if (!expected) {
+    return res.status(503).json({ error: 'The club password has not been set up on the server yet.' });
+  }
+  let given = '';
+  try {
+    given = decodeURIComponent(req.get('X-Club-Password') || '');
+  } catch (error) { /* a malformed password is a wrong password */ }
+  if (!crypto.timingSafeEqual(digest(given), digest(expected))) {
+    return res.status(401).json({ error: 'Wrong club password. Please sign in again.' });
+  }
+  next();
+}
+
 const imageUpload = (files, megabytes) => multer({
   storage: multer.memoryStorage(),
   fileFilter: (req, file, callback) => callback(null, IMAGE_TYPES.includes(file.mimetype)),
@@ -53,6 +73,18 @@ async function saveImages(files) {
   return images.map(image => `/api/images/${image._id}`);
 }
 
+// Deletes one entry together with its picture files.
+const deleteEntry = (Model, imageUrlsOf) => async (req, res) => {
+  const entry = mongoose.isValidObjectId(req.params.id) && await Model.findByIdAndDelete(req.params.id);
+  if (!entry) return res.status(404).json({ error: 'This entry was already deleted.' });
+  const imageIds = imageUrlsOf(entry)
+    .map(url => /^\/api\/images\/([a-f0-9]{24})$/.exec(url))
+    .filter(Boolean)
+    .map(match => match[1]);
+  await Image.deleteMany({ _id: { $in: imageIds } });
+  res.json({ message: 'Deleted.' });
+};
+
 function sendImage(res, contentType, data) {
   res.set('Content-Type', contentType);
   res.set('X-Content-Type-Options', 'nosniff');
@@ -64,6 +96,12 @@ app.get('/api/health', async (req, res) => {
   const connected = await connectDB().then(() => true, () => false);
   res.json({ status: 'ok', database: connected ? 'connected' : 'disconnected' });
 });
+
+app.post('/api/club-login', requireClub, (req, res) => res.json({ message: 'Signed in.' }));
+
+app.delete('/api/photos/:id', requireClub, needsDatabase, deleteEntry(Photo, photo => [photo.imageUrl]));
+app.delete('/api/achievements/:id', requireClub, needsDatabase, deleteEntry(Achievement, item => item.achPhotos));
+app.delete('/api/members/:id', requireClub, needsDatabase, deleteEntry(TeamMember, member => [member.photoUrl]));
 
 app.get('/api/images/:id', needsDatabase, async (req, res) => {
   const image = mongoose.isValidObjectId(req.params.id) && await Image.findById(req.params.id);
@@ -92,7 +130,7 @@ app.get('/api/photos', needsDatabase, async (req, res) => {
   res.json(photos);
 });
 
-app.post('/api/photos', galleryUpload.array('photoImage', 20), needsDatabase, async (req, res) => {
+app.post('/api/photos', requireClub, galleryUpload.array('photoImage', 20), needsDatabase, async (req, res) => {
   const { title, caption, imageUrl } = req.body || {};
   const files = req.files || [];
   const linkedImage = /^https?:\/\//i.test(imageUrl || '') ? imageUrl : '';
@@ -110,7 +148,7 @@ app.get('/api/achievements', needsDatabase, async (req, res) => {
   res.json(await Achievement.find().sort({ _id: -1 }));
 });
 
-app.post('/api/achievements', achievementUpload.array('achPhotos', 10), needsDatabase, async (req, res) => {
+app.post('/api/achievements', requireClub, achievementUpload.array('achPhotos', 10), needsDatabase, async (req, res) => {
   const { title, description, category } = req.body || {};
   if (!title || !description) {
     return res.status(400).json({ error: 'Title and description required' });
@@ -130,7 +168,7 @@ app.get('/api/members', needsDatabase, async (req, res) => {
   res.json(await TeamMember.find().select('name role email photoUrl bio year').sort({ _id: 1 }));
 });
 
-app.post('/api/members', galleryUpload.single('memberPhoto'), needsDatabase, async (req, res) => {
+app.post('/api/members', requireClub, galleryUpload.single('memberPhoto'), needsDatabase, async (req, res) => {
   const { name, role, email, bio, year } = req.body || {};
   if (!name || !role || !req.file) {
     return res.status(400).json({ error: 'Name, role and a JPG, PNG, WebP or GIF photo are required.' });

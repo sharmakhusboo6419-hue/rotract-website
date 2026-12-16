@@ -979,3 +979,35 @@ body.site-shell main {
   display: block;
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5));
 }
+
+/* Club login: forms and delete buttons stay hidden until a member signs in */
+body:not(.club-signed-in) .club-only,
+.club-signed-in .club-gate {
+  display: none;
+}
+.club-gate {
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+}
+.club-delete,
+.club-sign-out {
+  display: block;
+  margin: 1rem auto;
+  padding: 0.4rem 1.1rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: #fb7185;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.club-sign-out {
+  border: 0;
+  color: #94a3b8;
+  text-decoration: underline;
+}
+.club-delete:disabled {
+  opacity: 0.5;
+}

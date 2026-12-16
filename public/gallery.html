@@ -93,6 +93,7 @@
   </footer>
 
   <script src="shrink-image.js"></script>
+  <script src="club.js"></script>
   <script>
     const PHOTOS_API = '/api/photos';
 
@@ -150,6 +151,9 @@
         return;
       }
       grid.innerHTML = photos.map(photoCard).join('');
+      photos.forEach((photo, i) => {
+        if (photo._id) grid.children[i].append(Club.deleteButton(`/api/photos/${photo._id}`, photo.title, loadPhotos));
+      });
     }
 
     async function loadPhotos() {
@@ -194,18 +198,7 @@
           formData.append('caption', caption || '');
           formData.append('photoImage', await shrinkImage(file, 1.5 * 1024 * 1024));
 
-          const res = await fetch(PHOTOS_API, {
-            method: 'POST',
-            body: formData
-          });
-
-          if (!res.ok) {
-            const result = await res.json().catch(() => ({}));
-            if (res.status === 404) {
-              throw new Error('The upload service was not found. Run "npm start" and open http://localhost:5000/gallery.html.');
-            }
-            throw new Error(result.error || `Upload failed (server returned ${res.status}).`);
-          }
+          await Club.request(PHOTOS_API, { method: 'POST', body: formData });
           done += 1;
         }
 
@@ -215,13 +208,12 @@
         await loadPhotos();
       } catch (err) {
         console.error('Upload error:', err);
-        msg.textContent = err instanceof TypeError
-          ? 'Could not reach the upload server. Run "npm start" and open this page at http://localhost:5000/gallery.html.'
-          : (err.message || 'Upload failed. Please try again.');
+        msg.textContent = err.message || 'Upload failed. Please try again.';
         msg.className = 'mt-3 text-center text-sm text-rose-400 font-medium';
       }
     });
 
+    Club.protect(document.getElementById('photoForm').closest('.form-card'));
     loadPhotos();
   </script>
 </body>
