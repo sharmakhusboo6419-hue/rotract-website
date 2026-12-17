@@ -47,6 +47,7 @@
       </div>
     </section>
 
+    <p id="photoStatus" class="page-shell text-center text-slate-400" style="margin-top: 3rem;" role="status">Loading photos...</p>
     <section id="slider" class="page-shell slider" aria-roledescription="carousel" aria-label="Event photo slideshow" hidden>
       <div class="slider-track" tabindex="0" aria-label="Slides, use the left and right arrow keys"></div>
       <div class="slider-controls">
@@ -68,15 +69,7 @@
     </section>
 
     <section class="page-section page-shell">
-      <div class="section-heading">
-        <span class="section-badge">Gallery</span>
-        <h2 class="section-title">All Event Photos</h2>
-      </div>
-      <div id="photoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <p class="text-slate-500 col-span-full text-center">Loading photos...</p>
-      </div>
-
-      <div class="form-card" style="max-width: 42rem; margin-inline: auto; margin-top: 3rem;">
+      <div class="form-card" style="max-width: 42rem; margin-inline: auto;">
         <div class="text-center mb-6">
           <span class="section-badge">Add Photos</span>
           <h2 class="text-2xl font-bold text-amber-400 mt-3 mb-1">Upload Event Photos</h2>
@@ -151,47 +144,13 @@
       return String(url).replace(/^\//, '');
     }
 
-    function formatDate(value) {
-      if (!value) return '';
-      const d = new Date(value);
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    }
-
-    function escapeHtml(value) {
-      return String(value || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-    }
-
-    function photoCard(photo) {
-      const p = Object.fromEntries(['title', 'event', 'caption', 'uploadedBy'].map(key => [key, escapeHtml(photo[key])]));
-      p.createdAt = photo.createdAt;
-      const url = escapeHtml(normalizeImageUrl(photo.imageUrl));
-      return `
-        <figure class="home-project-card overflow-hidden">
-          <a href="${url}" target="_blank" rel="noopener">
-            <img src="${url}" loading="lazy" alt="${p.title}" class="w-full h-56 object-cover rounded-t-lg bg-slate-800" onerror="this.src='images/web/independence-day-2026.webp';">
-          </a>
-          <figcaption class="p-4">
-            <h3 class="text-lg font-bold text-slate-100 mb-1">${p.title || 'Event Photo'}</h3>
-            ${p.event ? `<span class="text-amber-200 text-xs font-semibold uppercase tracking-wider">${p.event}</span>` : ''}
-            ${p.caption ? `<p class="text-slate-400 text-sm mt-2 leading-relaxed">${p.caption}</p>` : ''}
-            ${p.uploadedBy ? `<p class="text-slate-500 text-xs mt-2">Uploaded by ${p.uploadedBy}</p>` : ''}
-            <p class="text-slate-600 text-xs mt-1">${formatDate(p.createdAt)}</p>
-          </figcaption>
-        </figure>
-      `;
-    }
-
     function renderPhotos(photos) {
-      const grid = document.getElementById('photoGrid');
-      PhotoSlider.show((photos || []).map(photo => ({ ...photo, imageUrl: normalizeImageUrl(photo.imageUrl) })));
-      if (!photos || !photos.length) {
-        grid.innerHTML = `<p class="text-slate-500 col-span-full text-center">No photos yet. Please check back after our next event.</p>`;
-        return;
-      }
-      grid.innerHTML = photos.map(photoCard).join('');
-      photos.forEach((photo, i) => {
-        if (photo._id) grid.children[i].append(Club.deleteButton(`/api/photos/${photo._id}`, photo.title, loadPhotos));
-      });
+      document.getElementById('photoStatus').hidden = true;
+      PhotoSlider.show(photos.map(photo => ({
+        ...photo,
+        imageUrl: normalizeImageUrl(photo.imageUrl),
+        deleteButton: photo._id && Club.deleteButton(`/api/photos/${photo._id}`, photo.title, loadPhotos)
+      })));
     }
 
     async function loadPhotos() {

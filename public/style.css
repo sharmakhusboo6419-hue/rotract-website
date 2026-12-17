@@ -1158,11 +1158,8 @@ body:not(.club-signed-in) .club-only,
   color: var(--muted);
   line-height: 1.65;
   white-space: pre-line;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 9;
-  overflow: hidden;
 }
+.slide .club-delete { margin: 1.25rem 0 0; }
 .slider-controls { display: flex; align-items: center; justify-content: center; gap: 0.9rem; margin-top: 1rem; }
 .slider-count { min-width: 3.5rem; margin: 0; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .slider-button, .slider-pause {
@@ -1180,5 +1177,4 @@ body:not(.club-signed-in) .club-only,
 @media (max-width: 760px) {
   .slider { margin-top: 1.5rem; }
   .slide { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .slide p { -webkit-line-clamp: 5; }
 }

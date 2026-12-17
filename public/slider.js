@@ -29,7 +29,7 @@ const PhotoSlider = (() => {
     clearInterval(timer);
     if (!playing || total() < 2) return;
     timer = setInterval(() => {
-      const busy = document.hidden || track.matches(':hover, :focus-visible');
+      const busy = document.hidden || track.matches(':hover, :focus-visible') || track.querySelector(':focus-visible');
       if (!busy) goTo(current() + 1);
     }, SECONDS_PER_PHOTO * 1000);
   }
@@ -47,6 +47,7 @@ const PhotoSlider = (() => {
     const caption = document.createElement('p');
     caption.textContent = photo.caption || '';
     text.append(title, caption);
+    if (photo.deleteButton) text.append(photo.deleteButton);
     item.append(image, text);
     return item;
   }
