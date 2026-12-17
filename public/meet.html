@@ -3,30 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rotaract Club - Meet Us</title>
+  <title>Meet Us | Rotaract Club of Presidency College</title>
+  <meta name="description" content="Meet the faculty coordinators and student team of the Rotaract Club of Presidency College.">
+  <meta property="og:title" content="Meet Us | Rotaract Club of Presidency College">
+  <meta property="og:description" content="Meet the faculty coordinators and student team of the Rotaract Club of Presidency College.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/web/share.jpg">
+  <meta name="theme-color" content="#0c0c0c">
+  <link rel="icon" href="images/web/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="site-shell flex flex-col min-h-screen">
+  <a href="#main" class="skip-link">Skip to content</a>
 
   <header class="site-header">
-    <nav>
-      <a href="index.html" class="flex items-center group">
-        <img src="images/rcpc-theme-white.png" alt="RCPC" class="header-logo">
-      </a>
-      <div class="space-x-6 text-sm sm:text-base font-medium">
-        <a href="index.html" class="hover:underline">Home</a>
-        <a href="about.html" class="hover:underline">About</a>
-        <a href="meet.html" class="font-semibold underline">Meet Us</a>
-        <a href="join.html" class="hover:underline">Join Us</a>
-        <a href="gallery.html" class="hover:underline">Gallery</a>
-        <a href="achievements.html" class="hover:underline">Achievements</a>
-        <a href="contact.html" class="hover:underline">Contact</a>
+    <nav aria-label="Main">
+      <a href="index.html"><img src="images/web/rcpc-logo.png" alt="Rotaract Club of Presidency College, home" class="header-logo" width="742" height="164"></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span><span class="sr-only">Menu</span></button>
+      <div id="navLinks" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="meet.html" aria-current="page">Meet Us</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="achievements.html">Achievements</a>
+        <a href="contact.html">Contact</a>
+        <a href="join.html">Join Us</a>
       </div>
     </nav>
   </header>
 
-  <main class="flex-grow">
+  <main id="main" class="flex-grow">
     <section class="page-hero">
       <div class="page-shell">
         <span class="hero-kicker">Meet Us</span>
@@ -41,7 +51,7 @@
     <div class="mb-16">
       <div class="section-heading">
         <span class="section-badge">Faculty</span>
-        <h2 class="section-title">Faculty Coordinator</h2>
+        <h2 class="section-title">Faculty Coordinators</h2>
       </div>
       <div id="facultyGrid" class="member-grid">
         <p class="text-slate-500 col-span-full text-center">Loading faculty...</p>
@@ -63,32 +73,32 @@
 
       <form id="memberForm" class="space-y-4">
         <div class="form-field">
-          <label class="block text-sm font-medium text-amber-100">Full Name</label>
+          <label for="memberName" class="block text-sm font-medium text-amber-100">Full Name</label>
           <input type="text" id="memberName" required class="form-control">
         </div>
 
         <div class="form-field">
-          <label class="block text-sm font-medium text-amber-100">Role / Position</label>
+          <label for="memberRole" class="block text-sm font-medium text-amber-100">Role / Position</label>
           <input type="text" id="memberRole" placeholder="e.g. President, Secretary" required class="form-control">
         </div>
 
         <div class="form-field">
-          <label class="block text-sm font-medium text-amber-100">Photo</label>
+          <label for="memberPhoto" class="block text-sm font-medium text-amber-100">Photo</label>
           <input type="file" id="memberPhoto" accept="image/*" required class="form-control">
         </div>
 
         <div class="form-field">
-          <label class="block text-sm font-medium text-amber-100">Email Address</label>
+          <label for="memberEmail" class="block text-sm font-medium text-amber-100">Email Address</label>
           <input type="email" id="memberEmail" class="form-control">
         </div>
 
         <div class="form-field">
-          <label class="block text-sm font-medium text-amber-100">Year</label>
+          <label for="memberYear" class="block text-sm font-medium text-amber-100">Year</label>
           <input type="text" id="memberYear" placeholder="e.g. 2024-25" class="form-control">
         </div>
 
         <div class="form-field">
-          <label class="block text-sm font-medium text-amber-100">Short Bio</label>
+          <label for="memberBio" class="block text-sm font-medium text-amber-100">Short Bio</label>
           <textarea id="memberBio" rows="3" placeholder="Brief introduction..." class="form-control"></textarea>
         </div>
 
@@ -101,44 +111,62 @@
     </section>
   </main>
 
-  <footer class="site-footer py-6 text-center text-sm border-t border-amber-500/30">
-    <p>&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
+  <footer class="site-footer">
+    <div class="page-shell footer-grid">
+      <div>
+        <img src="images/web/rcpc-logo.png" alt="" class="header-logo" width="742" height="164">
+        <p>Service Above Self. Rotaract District 3192, Bengaluru.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="meet.html">Meet Us</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="achievements.html">Achievements</a>
+        <a href="contact.html">Contact</a>
+        <a href="join.html">Join Us</a>
+      </nav>
+      <a href="mailto:racpc.presidency@gmail.com" class="footer-mail">racpc.presidency@gmail.com</a>
+    </div>
+    <p class="page-shell footer-legal">&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
   </footer>
+  <script src="site.js"></script>
 
   <script src="shrink-image.js"></script>
   <script src="club.js"></script>
   <script>
     const MEMBERS_API = '/api/members';
 
+    // "focus" (optional) moves the photo crop down, for pictures where the face is not near the top.
     const EMBEDDED_DATA = {
       members: [
-        {"name":"Rtr. Skanda","role":"President","bio":"Leader, Passionate, Kind.","photoUrl":"/images/skanda.jpeg","category":"leadership"},
-        {"name":"Rtr. Avnish Kumar","role":"Vice President","bio":"Creative, Strategic Thinker.","photoUrl":"/images/avnish-kumar-2026.jpeg","category":"leadership"},
-        {"name":"Rtr. Dolly Gupta","role":"Secretary","bio":"Friendly, Compassionate, Supportive.","photoUrl":"/images/dolly-gupta.jpeg","category":"leadership"},
-        {"name":"Rtr. Deepak Kumar Barik","role":"Operation Secretary","bio":"Creative, Strategic Thinker.","photoUrl":"/images/deepak-kumar-barik.jpeg","category":"leadership"},
-        {"name":"Rtr. Patan Anif","role":"Sergeant-At-Arms","bio":"Discipline, Leadership, Integrity.","photoUrl":"/images/patan-anif.jpeg","category":"leadership"},
-        {"name":"Rtr. Sathwik","role":"Club Treasurer","bio":"Hope, Justice, Purpose.","photoUrl":"/images/sathwik-new.jpeg","category":"leadership"},
-        {"name":"Rtr. Sibhi Solanki","role":"Club Treasurer","bio":"Introvert, Friendly, Calm.","photoUrl":"/images/sibhi-solanki.jpeg","category":"leadership"},
-        {"name":"Rtr. Sandhya Kumari","role":"Public Relations Director","bio":"Funny, Ambitious, Supportive.","photoUrl":"/images/sandhya-new.jpeg","category":"leadership"},
-        {"name":"Rtr. Ramya","role":"Public Relations Director","bio":"Confident, Positive, Brave.","photoUrl":"/images/ramya.jpeg","category":"leadership"},
-        {"name":"Rtr. Dithipriya Dutta","role":"Public Relational Director","bio":"Calm, Confident, Observant.","photoUrl":"/images/dithi-priya.jpeg","category":"leadership"},
-        {"name":"Rtr. Kaneez Fatima","role":"Club Service Director","bio":"Compassionate, Dedicated, Supportive.","photoUrl":"/images/kaneez-fatima.jpeg","category":"leadership"},
-        {"name":"Rtr. Hamid Ashraf","role":"Club Service Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/hamid-ashraf.jpeg","category":"leadership"},
-        {"name":"Rtr. Khusboo Sharma","role":"Cultural Event Director","bio":"Creative, Enthusiastic, Organized.","photoUrl":"/images/khusboo-sharma.jpeg","category":"leadership"},
-        {"name":"Rtr. Iman Shariff","role":"Cultural Event Director","bio":"Introvert, Shy,confident.","photoUrl":"/images/iman-shariff.jpeg","category":"leadership"},
-        {"name":"Rtr. Vani Ray","role":"Director of Events","bio":"Vibrant, Goofy, Expressive.","photoUrl":"/images/vani-ray.jpeg","category":"leadership"},
-        {"name":"Rtr. Aditya Raj","role":"Director of Events","bio":"Extrovert, Adaptable, Empathetic.","photoUrl":"/images/aditya-raj.jpeg","category":"leadership"},
-        {"name":"Rtr. Adithyian Vinod","role":"Community Service Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/adithyian-vinod.png","category":"leadership"},
-        {"name":"Rtr. Monisha Kumari","role":"Community Service Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/monisha-kumari.jpeg","category":"leadership"},
-        {"name":"Rtr. Dhanush","role":"International Service Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/dhanush.jpeg","category":"leadership"},
-        {"name":"Rtr. Noor Hoorain","role":"Professional Development Director","bio":"Empathetic,Resilient, Bold.","photoUrl":"/images/noor-hoorain.jpeg","category":"leadership"},
-        {"name":"Rtr. Syed Mohd Zayeed","role":"Professional Development Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/syed-zayeed.jpeg","category":"leadership"},
-        {"name":"Rtr. Kishan Pandey","role":"Professional Development Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/kishan-pandey.jpeg","category":"leadership"}
+        {"name":"Rtr. Skanda","role":"President","bio":"Leader, Passionate, Kind.","photoUrl":"/images/web/skanda.webp","category":"leadership"},
+        {"name":"Rtr. Avnish Kumar","role":"Vice President","bio":"Creative, Strategic Thinker.","photoUrl":"/images/web/avnish-kumar-2026.webp","category":"leadership"},
+        {"name":"Rtr. Dolly Gupta","role":"Secretary","bio":"Friendly, Compassionate, Supportive.","photoUrl":"/images/web/dolly-gupta.webp","category":"leadership"},
+        {"name":"Rtr. Deepak Kumar Barik","role":"Operation Secretary","bio":"Creative, Strategic Thinker.","photoUrl":"/images/web/deepak-kumar-barik.webp","category":"leadership"},
+        {"name":"Rtr. Patan Anif","role":"Sergeant-At-Arms","bio":"Discipline, Leadership, Integrity.","photoUrl":"/images/web/patan-anif.webp","focus":"75%","category":"leadership"},
+        {"name":"Rtr. Sathwik","role":"Club Treasurer","bio":"Hope, Justice, Purpose.","photoUrl":"/images/web/sathwik-new.webp","focus":"65%","category":"leadership"},
+        {"name":"Rtr. Sibhi Solanki","role":"Club Treasurer","bio":"Introvert, Friendly, Calm.","photoUrl":"/images/web/sibhi-solanki.webp","category":"leadership"},
+        {"name":"Rtr. Sandhya Kumari","role":"Public Relations Director","bio":"Funny, Ambitious, Supportive.","photoUrl":"/images/web/sandhya-new.webp","category":"leadership"},
+        {"name":"Rtr. Ramya","role":"Public Relations Director","bio":"Confident, Positive, Brave.","photoUrl":"/images/web/ramya.webp","focus":"60%","category":"leadership"},
+        {"name":"Rtr. Dithipriya Dutta","role":"Public Relations Director","bio":"Calm, Confident, Observant.","photoUrl":"/images/web/dithi-priya.webp","category":"leadership"},
+        {"name":"Rtr. Kaneez Fatima","role":"Club Service Director","bio":"Compassionate, Dedicated, Supportive.","photoUrl":"/images/web/kaneez-fatima.webp","category":"leadership"},
+        {"name":"Rtr. Hamid Ashraf","role":"Club Service Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/web/hamid-ashraf.webp","category":"leadership"},
+        {"name":"Rtr. Khusboo Sharma","role":"Cultural Event Director","bio":"Creative, Enthusiastic, Organized.","photoUrl":"/images/web/khusboo-sharma.webp","category":"leadership"},
+        {"name":"Rtr. Iman Shariff","role":"Cultural Event Director","bio":"Introvert, Shy, Confident.","photoUrl":"/images/web/iman-shariff.webp","category":"leadership"},
+        {"name":"Rtr. Vani Ray","role":"Director of Events","bio":"Vibrant, Goofy, Expressive.","photoUrl":"/images/web/vani-ray.webp","category":"leadership"},
+        {"name":"Rtr. Aditya Raj","role":"Director of Events","bio":"Extrovert, Adaptable, Empathetic.","photoUrl":"/images/web/aditya-raj.webp","category":"leadership"},
+        {"name":"Rtr. Adithyian Vinod","role":"Community Service Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/web/adithyian-vinod.webp","category":"leadership"},
+        {"name":"Rtr. Monisha Kumari","role":"Community Service Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/web/monisha-kumari.webp","category":"leadership"},
+        {"name":"Rtr. Dhanush","role":"International Service Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/web/dhanush.webp","category":"leadership"},
+        {"name":"Rtr. Noor Hoorain","role":"Professional Development Director","bio":"Empathetic, Resilient, Bold.","photoUrl":"/images/web/noor-hoorain.webp","category":"leadership"},
+        {"name":"Rtr. Syed Mohd Zayeed","role":"Professional Development Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/web/syed-zayeed.webp","category":"leadership"},
+        {"name":"Rtr. Kishan Pandey","role":"Professional Development Director","bio":"Dedicated, Supportive, Reliable.","photoUrl":"/images/web/kishan-pandey.webp","category":"leadership"}
       ],
       faculty: [
-        {"name":"Ms. Noreen Alexeena Datta","role":"Faculty Coordinator","department":"Political Science","bio":"The Head of our Rotaract Club of Presidency College.","photoUrl":"/images/noreen-datta.jpeg","category":"faculty-coordinator"},
-        {"name":"Ms. Poojashree C","role":"Faculty Coordinator","department":"BBA & BCom","bio":"The Faculty Coordinator for the BBA and BCom Departments. Your guidance, encouragement, and positive attitude inspire students to achieve their best. Your commitment and care have played an important role in the success of our club activities.","photoUrl":"/images/poojashree-c.jpeg","category":"faculty"},
-        {"name":"Ms. P. Uma Mageswari","role":"Faculty Coordinator","department":"BCA","bio":"Dear Uma Ma'am, thank you for being a wonderful Faculty Coordinator for the BCA Department. Your constant guidance, encouragement, and support inspire us to give our best every day.","photoUrl":"/images/uma-mageswari.jpeg","category":"faculty"}
+        {"name":"Ms. Noreen Alexeena Datta","role":"Faculty Coordinator","department":"Political Science","bio":"The Head of our Rotaract Club of Presidency College.","photoUrl":"/images/web/noreen-datta.webp","category":"faculty-coordinator"},
+        {"name":"Ms. Poojashree C","role":"Faculty Coordinator","department":"BBA & BCom","bio":"The Faculty Coordinator for the BBA and BCom Departments. Your guidance, encouragement, and positive attitude inspire students to achieve their best. Your commitment and care have played an important role in the success of our club activities.","photoUrl":"/images/web/poojashree-c.webp","category":"faculty"},
+        {"name":"Ms. P. Uma Mageswari","role":"Faculty Coordinator","department":"BCA","bio":"Dear Uma Ma'am, thank you for being a wonderful Faculty Coordinator for the BCA Department. Your constant guidance, encouragement, and support inspire us to give our best every day.","photoUrl":"/images/web/uma-mageswari.webp","category":"faculty"}
       ]
     };
 
@@ -191,7 +219,7 @@
 
         return `
           <div class="member-card text-center">
-            <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(m.name)}" class="w-full h-48 object-cover bg-slate-800" onerror="this.onerror=null; this.src='${createFallbackPhoto(m.name)}';">
+            <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" ${m.focus ? `style="object-position: 50% ${escapeHtml(m.focus)}"` : ''} onerror="this.onerror=null; this.src='${createFallbackPhoto(m.name)}';">
             <div class="member-card__body">
               <h3 class="member-name">${escapeHtml(m.name)}</h3>
               <span class="member-role">${escapeHtml(m.role)}</span>

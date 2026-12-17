@@ -3,54 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rotaract Club of Presidency College - Home</title>
+  <title>Rotaract Club of Presidency College, Bengaluru</title>
+  <meta name="description" content="Student-led Rotaract club at Presidency College, Bengaluru. Service projects, leadership and fellowship in Rotaract District 3192.">
+  <meta property="og:title" content="Rotaract Club of Presidency College, Bengaluru">
+  <meta property="og:description" content="Student-led Rotaract club at Presidency College, Bengaluru. Service projects, leadership and fellowship in Rotaract District 3192.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/web/share.jpg">
+  <meta name="theme-color" content="#0c0c0c">
+  <link rel="icon" href="images/web/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="site-shell flex flex-col min-h-screen">
+  <a href="#main" class="skip-link">Skip to content</a>
 <header class="site-header">
-  <nav>
-    
-    <!-- Logo & Brand Title -->
-    <a href="index.html" class="flex items-center group">
-      <img src="images/rcpc-theme-white.png" alt="RCPC" class="header-logo">
-    </a>
-
-    <!-- Navigation Links -->
-    <div class="space-x-6 text-sm sm:text-base font-medium">
-      <a href="index.html" class="font-semibold underline">Home</a>
-      <a href="about.html" class="hover:underline">About</a>
-      <a href="meet.html" class="hover:underline">Meet Us</a>
-      <a href="join.html" class="hover:underline">Join Us</a>
-      <a href="gallery.html" class="hover:underline">Gallery</a>
-        <a href="achievements.html" class="hover:underline">Achievements</a>
-        <a href="contact.html" class="hover:underline">Contact</a>
-    </div>
-
-  </nav>
-</header>
-
-  <!-- Header / Navigation -->
-  
+    <nav aria-label="Main">
+      <a href="index.html"><img src="images/web/rcpc-logo.png" alt="Rotaract Club of Presidency College, home" class="header-logo" width="742" height="164"></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span><span class="sr-only">Menu</span></button>
+      <div id="navLinks" class="nav-links">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="about.html">About</a>
+        <a href="meet.html">Meet Us</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="achievements.html">Achievements</a>
+        <a href="contact.html">Contact</a>
+        <a href="join.html">Join Us</a>
+      </div>
+    </nav>
+  </header>
 
   <!-- Main Hero Section -->
-  <main class="flex-grow">
-    <section class="hero-section hero-panel">
-      <div class="hero-shell hero-content">
-        <img src="images/rcpc-theme-white.png" alt="RCPC - Rotaract Club of Presidency College" class="hero-logo">
-        <span class="hero-kicker">Rotaract Club of <span class="presidency-word">Presidency</span> College</span>
-        <h1 class="hero-title font-extrabold mb-6 leading-tight">Welcome to RCPC</h1>
-        <p class="hero-copy mb-8 max-w-2xl mx-auto">
+  <main id="main" class="flex-grow">
+    <section class="home-hero page-shell">
+      <div>
+        <p class="home-hero__club">Rotaract Club of <span class="presidency-word">Presidency</span> College</p>
+        <h1>Service <span class="gold-text">Above Self</span></h1>
+        <p class="hero-copy">
           A 21-year-old institutional based Rotaract club in Bengaluru focused on service, leadership, fellowship, and professional growth.
         </p>
         <div class="hero-actions">
           <a href="join.html" class="primary-button">Become a Member</a>
           <a href="about.html" class="secondary-button">Explore Our Story</a>
         </div>
-        <p class="mt-6 text-base sm:text-lg font-medium text-slate-100">
-          Contact us at <a href="mailto:racpc.presidency@gmail.com" class="font-bold underline underline-offset-4 decoration-2"><span class="presidency-word">racpc.presidency</span>@gmail.com</a>
-        </p>
       </div>
+      <img src="images/web/rcpc-event-1.webp" alt="RCPC members and faculty on stage at a club event, under black and gold balloons" width="1600" height="1200" fetchpriority="high">
     </section>
 
     <!-- Key Pillars Section -->
@@ -91,26 +90,37 @@
       <!-- Impact stats -->
       <div class="home-stats" style="margin-top: 3rem;">
         <div class="stat-cell">
-          <span class="stat-icon">🎂</span>
           <span class="stat-value">21+</span>
           <span class="stat-label">Years of Service</span>
         </div>
         <div class="stat-cell">
-          <span class="stat-icon">🙌</span>
           <span class="stat-value">500+</span>
           <span class="stat-label">Young Leaders</span>
         </div>
         <div class="stat-cell">
-          <span class="stat-icon">📅</span>
           <span class="stat-value">300+</span>
           <span class="stat-label">Projects & Events</span>
         </div>
         <div class="stat-cell">
-          <span class="stat-icon">🌐</span>
           <span class="stat-value">3192</span>
           <span class="stat-label">Rotary District</span>
         </div>
       </div>
+    </section>
+
+    <!-- Flagship Projects -->
+    <section class="page-section page-shell projects">
+      <div>
+        <h2 class="section-title">Our flagship projects</h2>
+        <p class="section-subtitle">Four initiatives, from menstrual health awareness to digital literacy.</p>
+        <a href="gallery.html" class="secondary-button">See event photos</a>
+      </div>
+      <dl>
+        <div><dt>SWARA</dt><dd>Menstrual hygiene awareness and support through education, outreach, and sanitary kit distribution.</dd></div>
+        <div><dt>SAHARA</dt><dd>Anti-drug awareness initiative focused on youth education and responsible decision-making.</dd></div>
+        <div><dt>ASHRAYA</dt><dd>Compassion-driven visits to old age homes, orphanages, and shelter homes to spread happiness.</dd></div>
+        <div><dt>TECHNOSHALA</dt><dd>Digital literacy initiative for government school students covering technology basics and safety.</dd></div>
+      </dl>
     </section>
 
     <!-- Club Advisor Message -->
@@ -122,7 +132,7 @@
         </div>
         <div class="advisor-card">
           <div class="advisor-photo">
-            <img src="images/sahana-advisor.jpg" alt="Sahana - Club Advisor">
+            <img src="images/web/sahana-advisor.webp" alt="Sahana - Club Advisor" loading="lazy">
           </div>
           <div class="advisor-message">
             <p class="text-slate-300 leading-relaxed">
@@ -144,7 +154,7 @@
       </div>
       <div class="advisor-card">
         <div class="advisor-photo">
-          <img src="images/andrew-simon-zonal.jpg" alt="Andrew Simon - Zonal Rotaract Representative">
+          <img src="images/web/andrew-simon-zonal.webp" alt="Andrew Simon - Zonal Rotaract Representative" loading="lazy">
         </div>
         <div class="advisor-message">
           <p class="text-slate-300 leading-relaxed">
@@ -201,9 +211,26 @@
   </main>
 
   <!-- Footer -->
-  <footer class="site-footer py-6 text-center text-sm border-t border-amber-500/30">
-    <p>&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
+  <footer class="site-footer">
+    <div class="page-shell footer-grid">
+      <div>
+        <img src="images/web/rcpc-logo.png" alt="" class="header-logo" width="742" height="164">
+        <p>Service Above Self. Rotaract District 3192, Bengaluru.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="meet.html">Meet Us</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="achievements.html">Achievements</a>
+        <a href="contact.html">Contact</a>
+        <a href="join.html">Join Us</a>
+      </nav>
+      <a href="mailto:racpc.presidency@gmail.com" class="footer-mail">racpc.presidency@gmail.com</a>
+    </div>
+    <p class="page-shell footer-legal">&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
   </footer>
+  <script src="site.js"></script>
 
 </body>
 </html>

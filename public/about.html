@@ -3,34 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rotaract Club of Presidency College - About</title>
+  <title>About | Rotaract Club of Presidency College</title>
+  <meta name="description" content="The story, mission, values and flagship projects of the Rotaract Club of Presidency College, Bengaluru.">
+  <meta property="og:title" content="About | Rotaract Club of Presidency College">
+  <meta property="og:description" content="The story, mission, values and flagship projects of the Rotaract Club of Presidency College, Bengaluru.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/web/share.jpg">
+  <meta name="theme-color" content="#0c0c0c">
+  <link rel="icon" href="images/web/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="site-shell flex flex-col min-h-screen">
+  <a href="#main" class="skip-link">Skip to content</a>
 
   <header class="site-header">
-    <nav>
-      <a href="index.html" class="flex items-center group">
-        <img src="images/rcpc-theme-white.png" alt="RCPC" class="header-logo">
-      </a>
-
-      <div class="space-x-6 text-sm sm:text-base font-medium">
-        <a href="index.html" class="hover:underline">Home</a>
-        <a href="about.html" class="font-semibold underline">About</a>
-        <a href="meet.html" class="hover:underline">Meet Us</a>
-        <a href="join.html" class="hover:underline">Join Us</a>
-        <a href="gallery.html" class="hover:underline">Gallery</a>
-        <a href="achievements.html" class="hover:underline">Achievements</a>
-        <a href="contact.html" class="hover:underline">Contact</a>
+    <nav aria-label="Main">
+      <a href="index.html"><img src="images/web/rcpc-logo.png" alt="Rotaract Club of Presidency College, home" class="header-logo" width="742" height="164"></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span><span class="sr-only">Menu</span></button>
+      <div id="navLinks" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html" aria-current="page">About</a>
+        <a href="meet.html">Meet Us</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="achievements.html">Achievements</a>
+        <a href="contact.html">Contact</a>
+        <a href="join.html">Join Us</a>
       </div>
     </nav>
   </header>
 
-  <main class="flex-grow">
+  <main id="main" class="flex-grow">
     <section class="hero-section hero-panel">
       <div class="hero-shell hero-content">
-        <img src="images/rotaract-logo-white.png" alt="Rotaract Logo" class="hero-logo">
+        <img src="images/web/rotaract-logo.png" alt="Rotaract Logo" class="hero-logo">
         <p class="hero-kicker">Rotaract Club of <span class="presidency-word">Presidency</span> College</p>
         <h1 class="hero-title hero-title--wide font-extrabold mb-4 leading-tight">A 21-year legacy of service, leadership, fellowship, and professional growth</h1>
         <p class="hero-copy max-w-3xl mx-auto">
@@ -122,9 +131,26 @@
     </section>
   </main>
 
-  <footer class="site-footer py-6 text-center text-sm border-t border-amber-500/30">
-    <p>&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
+  <footer class="site-footer">
+    <div class="page-shell footer-grid">
+      <div>
+        <img src="images/web/rcpc-logo.png" alt="" class="header-logo" width="742" height="164">
+        <p>Service Above Self. Rotaract District 3192, Bengaluru.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="meet.html">Meet Us</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="achievements.html">Achievements</a>
+        <a href="contact.html">Contact</a>
+        <a href="join.html">Join Us</a>
+      </nav>
+      <a href="mailto:racpc.presidency@gmail.com" class="footer-mail">racpc.presidency@gmail.com</a>
+    </div>
+    <p class="page-shell footer-legal">&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
   </footer>
+  <script src="site.js"></script>
 
 </body>
 </html>

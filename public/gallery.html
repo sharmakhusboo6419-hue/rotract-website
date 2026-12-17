@@ -3,31 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rotaract Club - Gallery</title>
+  <title>Gallery | Rotaract Club of Presidency College</title>
+  <meta name="description" content="Photos from the events, drives and milestones of the Rotaract Club of Presidency College.">
+  <meta property="og:title" content="Gallery | Rotaract Club of Presidency College">
+  <meta property="og:description" content="Photos from the events, drives and milestones of the Rotaract Club of Presidency College.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/web/share.jpg">
+  <meta name="theme-color" content="#0c0c0c">
+  <link rel="icon" href="images/web/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="site-shell flex flex-col min-h-screen">
+  <a href="#main" class="skip-link">Skip to content</a>
 
   <header class="site-header">
-    <nav>
-      <a href="index.html" class="flex items-center group">
-        <img src="images/rcpc-theme-white.png" alt="RCPC" class="header-logo">
-      </a>
-      <div class="space-x-6 text-sm sm:text-base font-medium">
-        <a href="index.html" class="hover:underline">Home</a>
-        <a href="about.html" class="hover:underline">About</a>
-        <a href="meet.html" class="hover:underline">Meet Us</a>
-        <a href="join.html" class="hover:underline">Join Us</a>
-        <a href="gallery.html" class="font-semibold underline">Gallery</a>
-        <a href="achievements.html" class="hover:underline">Achievements</a>
-        <a href="contact.html" class="hover:underline">Contact</a>
-
+    <nav aria-label="Main">
+      <a href="index.html"><img src="images/web/rcpc-logo.png" alt="Rotaract Club of Presidency College, home" class="header-logo" width="742" height="164"></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span><span class="sr-only">Menu</span></button>
+      <div id="navLinks" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="meet.html">Meet Us</a>
+        <a href="gallery.html" aria-current="page">Gallery</a>
+        <a href="achievements.html">Achievements</a>
+        <a href="contact.html">Contact</a>
+        <a href="join.html">Join Us</a>
       </div>
     </nav>
   </header>
 
-  <main class="flex-grow">
+  <main id="main" class="flex-grow">
     <section class="page-hero">
       <div class="page-shell">
         <span class="hero-kicker">Our Moments</span>
@@ -66,17 +75,17 @@
 
         <form id="photoForm" class="space-y-5">
           <div class="form-field">
-            <label class="block text-sm font-medium text-slate-200">Event Title</label>
+            <label for="photoTitle" class="block text-sm font-medium text-slate-200">Event Title</label>
             <input type="text" id="photoTitle" placeholder="e.g. Technoshala 2026" class="form-control">
           </div>
 
           <div class="form-field">
-            <label class="block text-sm font-medium text-slate-200">Caption</label>
+            <label for="photoCaption" class="block text-sm font-medium text-slate-200">Caption</label>
             <textarea id="photoCaption" rows="2" placeholder="What happened in this photo?" class="form-control"></textarea>
           </div>
 
           <div class="form-field">
-            <label class="block text-sm font-medium text-slate-200">Photo(s)</label>
+            <label for="photoImage" class="block text-sm font-medium text-slate-200">Photo(s)</label>
             <input type="file" id="photoImage" name="photoImage" accept="image/*" multiple required class="form-control">
           </div>
 
@@ -88,9 +97,26 @@
     </section>
   </main>
 
-  <footer class="site-footer py-6 text-center text-sm border-t border-amber-500/30">
-    <p>&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
+  <footer class="site-footer">
+    <div class="page-shell footer-grid">
+      <div>
+        <img src="images/web/rcpc-logo.png" alt="" class="header-logo" width="742" height="164">
+        <p>Service Above Self. Rotaract District 3192, Bengaluru.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="meet.html">Meet Us</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="achievements.html">Achievements</a>
+        <a href="contact.html">Contact</a>
+        <a href="join.html">Join Us</a>
+      </nav>
+      <a href="mailto:racpc.presidency@gmail.com" class="footer-mail">racpc.presidency@gmail.com</a>
+    </div>
+    <p class="page-shell footer-legal">&copy; Rotaract Club of <span class="presidency-word">Presidency</span> College. All rights reserved.</p>
   </footer>
+  <script src="site.js"></script>
 
   <script src="shrink-image.js"></script>
   <script src="club.js"></script>
@@ -101,13 +127,13 @@
       {
         title: 'Independence Day',
         caption: 'A special moment from our Independence Day celebration.',
-        imageUrl: 'images/independence-day-2026.jpeg',
+        imageUrl: 'images/web/independence-day-2026.webp',
         createdAt: '2026-08-14T00:00:00.000Z'
       }
     ];
 
     function normalizeImageUrl(url) {
-      if (!url) return 'images/independence-day-2026.jpeg';
+      if (!url) return 'images/web/independence-day-2026.webp';
       if (url.startsWith('data:image/') || url.startsWith('http://') || url.startsWith('https://')) {
         return url;
       }
@@ -131,7 +157,7 @@
       return `
         <figure class="home-project-card overflow-hidden">
           <a href="${url}" target="_blank" rel="noopener">
-            <img src="${url}" alt="${p.title}" class="w-full h-56 object-cover rounded-t-lg bg-slate-800" onerror="this.src='images/independence-day-2026.jpeg';">
+            <img src="${url}" loading="lazy" alt="${p.title}" class="w-full h-56 object-cover rounded-t-lg bg-slate-800" onerror="this.src='images/web/independence-day-2026.webp';">
           </a>
           <figcaption class="p-4">
             <h3 class="text-lg font-bold text-slate-100 mb-1">${p.title || 'Event Photo'}</h3>
@@ -147,7 +173,7 @@
     function renderPhotos(photos) {
       const grid = document.getElementById('photoGrid');
       if (!photos || !photos.length) {
-        grid.innerHTML = `<p class="text-slate-500 col-span-full text-center">No photos yet. Upload your first event photo above!</p>`;
+        grid.innerHTML = `<p class="text-slate-500 col-span-full text-center">No photos yet. Please check back after our next event.</p>`;
         return;
       }
       grid.innerHTML = photos.map(photoCard).join('');
